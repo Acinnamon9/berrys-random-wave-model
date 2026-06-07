@@ -1,6 +1,6 @@
 {
   "private": true,
   "scripts": {
-    "build": "mkdir -p public && cp index.html public/index.html"
+    "build": "mkdir -p public && cp index.html public/index.html && cp robots.txt public/robots.txt 2>/dev/null || true && cp sitemap.xml public/sitemap.xml 2>/dev/null || true"
   }
 }

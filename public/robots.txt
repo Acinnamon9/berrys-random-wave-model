@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://berrys-random-wave-model.vercel.app/sitemap.xml
