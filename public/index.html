@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated Berry Random Wave Field</title>
+
+  <style>
+    :root {
+      --bg: #08090d;
+      --panel: rgba(18, 20, 28, 0.86);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --text: #f5f7fb;
+      --muted: #9aa3b2;
+      --accent: #63e6ff;
+      --accent-2: #ff7a59;
+      --input: #151923;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(99, 230, 255, 0.14), transparent 28%),
+        radial-gradient(circle at 80% 70%, rgba(255, 122, 89, 0.10), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 18px;
+    }
+
+    .page {
+      width: min(960px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 760px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 4rem);
+      letter-spacing: -0.06em;
+      line-height: 0.95;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, var(--accent), #ffffff, var(--accent-2));
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    p {
+      color: var(--muted);
+      margin: 0 auto;
+      line-height: 1.6;
+      font-size: 0.98rem;
+    }
+
+    .controls {
+      width: min(840px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 14px;
+      box-shadow: 0 20px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    input[type="number"],
+    input[type="range"] {
+      width: 100%;
+    }
+
+    input[type="number"] {
+      background: var(--input);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 11px;
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    input[type="number"]:focus {
+      border-color: rgba(99, 230, 255, 0.6);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 750;
+      color: #071014;
+      background: linear-gradient(135deg, var(--accent), #b8f7ff);
+      box-shadow: 0 8px 24px rgba(99, 230, 255, 0.16);
+      transition: transform 160ms ease, opacity 160ms ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: min(620px, 94vw);
+      aspect-ratio: 1;
+      border-radius: 28px;
+      padding: 1px;
+      background:
+        linear-gradient(135deg, rgba(99, 230, 255, 0.55), rgba(255, 122, 89, 0.35)),
+        rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 35px 90px rgba(0, 0, 0, 0.52),
+        0 0 80px rgba(99, 230, 255, 0.08);
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 27px;
+      background: #020308;
+    }
+
+    .equation-card {
+      width: min(760px, 100%);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    code {
+      color: #dffbff;
+      background: rgba(99, 230, 255, 0.08);
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding-top: 22px;
+      }
+
+      .controls {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .btn-group {
+        grid-column: span 2;
+      }
+
+      button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1><span class="gradient-text">Animated Berry Random Wave Field</span></h1>
+      <p>
+        A live interference model made from many same-wavelength plane waves moving in random directions.
+        Peaks glow cyan, troughs burn red, and the poor canvas has to calculate everything because humans wanted beauty.
+      </p>
+    </section>
+
+    <section class="controls">
+      <div class="control-group">
+        <label for="numWaves">Waves N</label>
+        <input type="number" id="numWaves" value="100" min="10" max="300" />
+      </div>
+
+      <div class="control-group">
+        <label for="waveNumber">Wavenumber k</label>
+        <input type="number" id="waveNumber" value="6.0" step="0.5" min="1" max="20" />
+      </div>
+
+      <div class="control-group">
+        <label for="speedRange">Speed</label>
+        <input type="range" id="speedRange" min="0" max="0.16" step="0.005" value="0.045" />
+      </div>
+
+      <div class="control-group">
+        <label for="contrastRange">Contrast</label>
+        <input type="range" id="contrastRange" min="0.6" max="2.5" step="0.05" value="1.35" />
+      </div>
+
+      <div class="btn-group">
+        <button type="button" id="resetBtn">Reset</button>
+        <button type="button" id="playPauseBtn" class="secondary">Pause</button>
+      </div>
+    </section>
+
+    <section class="canvas-shell">
+      <canvas id="waveCanvas"></canvas>
+    </section>
+
+    <section class="equation-card">
+      Model:
+      <code>
+        u(x,y,t) = sqrt(2/N) Σ cos(k(cosθⱼx + sinθⱼy) - ωⱼt + φⱼ)
+      </code>
+      <br />
+      Unlike the earlier version, each wave has its own <code>ωⱼ</code>, so the motion feels more alive instead of all waves marching together like obedient little math soldiers.
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("waveCanvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    const numWavesInput = document.getElementById("numWaves");
+    const waveNumberInput = document.getElementById("waveNumber");
+    const speedInput = document.getElementById("speedRange");
+    const contrastInput = document.getElementById("contrastRange");
+    const resetBtn = document.getElementById("resetBtn");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+
+    const TWO_PI = Math.PI * 2;
+    const DOMAIN_SIZE = 15.0;
+    const GRID_SIZE = 300;
+    const MAX_WAVES = 300;
+
+    let N = 100;
+    let k = 6.0;
+    let time = 0;
+    let isPlaying = true;
+    let rafId = null;
+
+    const cosAngles = new Float32Array(MAX_WAVES);
+    const sinAngles = new Float32Array(MAX_WAVES);
+    const phases = new Float32Array(MAX_WAVES);
+    const frequencies = new Float32Array(MAX_WAVES);
+    const amplitudes = new Float32Array(GRID_SIZE * GRID_SIZE);
+
+    let imgData;
+    let pixels;
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function setupCanvas() {
+      canvas.width = GRID_SIZE;
+      canvas.height = GRID_SIZE;
+      ctx.imageSmoothingEnabled = true;
+
+      imgData = ctx.createImageData(GRID_SIZE, GRID_SIZE);
+      pixels = imgData.data;
+    }
+
+    function randomizeWaves() {
+      N = clamp(parseInt(numWavesInput.value, 10) || 100, 10, MAX_WAVES);
+      k = clamp(parseFloat(waveNumberInput.value) || 6, 1, 20);
+
+      numWavesInput.value = N;
+      waveNumberInput.value = k.toFixed(1);
+
+      for (let i = 0; i < N; i++) {
+        const angle = Math.random() * TWO_PI;
+
+        cosAngles[i] = Math.cos(angle);
+        sinAngles[i] = Math.sin(angle);
+        phases[i] = Math.random() * TWO_PI;
+
+        // Each component evolves slightly differently.
+        // This avoids the whole structure moving like one synchronized blob.
+        frequencies[i] = 0.65 + Math.random() * 0.85;
+      }
+    }
+
+    function colorMix(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function drawFrame() {
+      const speed = parseFloat(speedInput.value) || 0;
+      const contrast = parseFloat(contrastInput.value) || 1.35;
+
+      time += speed;
+
+      k = clamp(parseFloat(waveNumberInput.value) || 6, 1, 20);
+
+      const normalization = Math.sqrt(2 / N);
+      let maxAbs = 0;
+
+      for (let py = 0; py < GRID_SIZE; py++) {
+        const y = -DOMAIN_SIZE + (2 * DOMAIN_SIZE * py) / GRID_SIZE;
+        const rowOffset = py * GRID_SIZE;
+
+        for (let px = 0; px < GRID_SIZE; px++) {
+          const x = -DOMAIN_SIZE + (2 * DOMAIN_SIZE * px) / GRID_SIZE;
+
+          let u = 0;
+
+          for (let w = 0; w < N; w++) {
+            const spatial = x * cosAngles[w] + y * sinAngles[w];
+            u += Math.cos(k * spatial - frequencies[w] * time + phases[w]);
+          }
+
+          u *= normalization;
+
+          const index = rowOffset + px;
+          amplitudes[index] = u;
+
+          const abs = Math.abs(u);
+          if (abs > maxAbs) maxAbs = abs;
+        }
+      }
+
+      const safeMax = maxAbs || 1;
+
+      for (let i = 0; i < amplitudes.length; i++) {
+        const u = amplitudes[i];
+
+        // tanh gives smoother contrast than raw linear scaling.
+        const strength = Math.tanh((Math.abs(u) / safeMax) * contrast);
+
+        // Slight dark base so zero-crossings look like quiet voids instead of printer paper.
+        const base = [5, 7, 14];
+
+        // Positive: cyan/blue. Negative: ember/red.
+        const pos = [88, 230, 255];
+        const neg = [255, 95, 76];
+
+        const target = u >= 0 ? pos : neg;
+
+        const r = Math.floor(colorMix(base[0], target[0], strength));
+        const g = Math.floor(colorMix(base[1], target[1], strength));
+        const b = Math.floor(colorMix(base[2], target[2], strength));
+
+        const pixelIndex = i * 4;
+        pixels[pixelIndex] = r;
+        pixels[pixelIndex + 1] = g;
+        pixels[pixelIndex + 2] = b;
+        pixels[pixelIndex + 3] = 255;
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function animate() {
+      if (!isPlaying) return;
+
+      drawFrame();
+      rafId = requestAnimationFrame(animate);
+    }
+
+    function startAnimation() {
+      if (rafId !== null) return;
+      isPlaying = true;
+      playPauseBtn.textContent = "Pause";
+      animate();
+    }
+
+    function stopAnimation() {
+      isPlaying = false;
+      playPauseBtn.textContent = "Play";
+
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    resetBtn.addEventListener("click", () => {
+      randomizeWaves();
+      drawFrame();
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    });
+
+    numWavesInput.addEventListener("change", () => {
+      randomizeWaves();
+      drawFrame();
+    });
+
+    waveNumberInput.addEventListener("change", () => {
+      k = clamp(parseFloat(waveNumberInput.value) || 6, 1, 20);
+      waveNumberInput.value = k.toFixed(1);
+      drawFrame();
+    });
+
+    setupCanvas();
+    randomizeWaves();
+    startAnimation();
+  </script>
+</body>
+</html>
